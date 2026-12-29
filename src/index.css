@@ -1,0 +1,15 @@
+@import 'tailwindcss';
+
+:root { color-scheme: light; }
+html, body { background: #f3f4f6; overscroll-behavior-y: none; }
+body { @apply text-gray-900 text-[17px] antialiased; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+button { @apply cursor-pointer transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100; touch-action: manipulation; }
+/* 16px ou mais evita o zoom automático do iOS nos campos. */
+input, select, textarea { @apply w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3 py-3 text-[17px] outline-none focus:border-emerald-600; }
+input[type='date'] { -webkit-appearance: none; appearance: none; min-height: 50px; }
+input[type='checkbox'] { @apply size-6 w-6 shrink-0 accent-emerald-600; }
+@keyframes up { from { transform: translateY(24px); opacity: 0; } }
+@keyframes fade { from { opacity: 0; } }
+.sheet { animation: up .22s ease-out; }
+.fade { animation: fade .2s ease-out; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
