@@ -7,16 +7,16 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 
 export function Button({ kind = 'primary', className, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { kind?: 'primary' | 'soft' | 'plain' | 'danger' }) {
   const style = {
-    primary: 'bg-emerald-700 text-white shadow-sm',
+    primary: 'bg-forest text-white shadow-card',
     soft: 'bg-emerald-100 text-emerald-900',
-    plain: 'bg-white text-gray-800 border border-gray-300',
-    danger: 'bg-red-50 text-red-700 border border-red-200',
+    plain: 'bg-white text-ink shadow-card',
+    danger: 'bg-red-50 text-red-700',
   }[kind]
-  return <button type="button" {...p} className={cx('flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-2 font-semibold', style, className)} />
+  return <button type="button" {...p} className={cx('flex min-h-12 items-center justify-center gap-2 rounded-2xl px-4 py-2 font-bold', style, className)} />
 }
 
 export const Card = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) =>
-  <div {...p} className={cx('rounded-3xl bg-white p-4 shadow-sm', className)} />
+  <div {...p} className={cx('rounded-3xl bg-white p-4 shadow-card', className)} />
 
 export const Field = ({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) => (
   <label className="block">
@@ -28,10 +28,10 @@ export const Field = ({ label, children, hint }: { label: string; children: Reac
 
 export function Segmented<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div className="flex rounded-2xl bg-gray-200 p-1">
+    <div className="flex rounded-full bg-forest/[0.06] p-1">
       {options.map(([v, label]) => (
         <button key={v} type="button" onClick={() => onChange(v)} aria-pressed={v === value}
-          className={cx('min-h-11 flex-1 rounded-xl px-2 text-[15px] font-semibold', v === value ? 'bg-white text-emerald-800 shadow-sm' : 'text-gray-600')}>{label}</button>
+          className={cx('min-h-10 flex-1 rounded-full px-2 text-sm font-bold', v === value ? 'bg-forest text-white shadow-sm' : 'text-forest/60')}>{label}</button>
       ))}
     </div>
   )
@@ -47,7 +47,7 @@ export const Stepper = ({ label, onPrev, onNext, nextDisabled }: { label: ReactN
 
 export const Avatar = ({ e, size = 'size-11' }: { e: Pick<Employee, 'photo' | 'full_name'>; size?: string }) =>
   e.photo ? <img src={e.photo} alt="" className={cx('shrink-0 rounded-full object-cover', size)} />
-  : <span className={cx('grid shrink-0 place-items-center rounded-full bg-emerald-100 font-bold text-emerald-800', size)}>
+  : <span className={cx('grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-100 to-emerald-200 font-extrabold text-forest', size)}>
       {e.full_name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}
     </span>
 
@@ -60,10 +60,10 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
   return createPortal(
     <div className="fade fixed inset-0 z-40 flex items-end justify-center bg-black/40" onClick={onClose}>
       <div role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className="sheet max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-gray-100 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-gray-100 px-4 py-3">
+        className="sheet max-h-[calc(100dvh-env(safe-area-inset-top)-1rem)] w-full max-w-lg overflow-y-auto rounded-t-3xl bg-canvas pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-canvas px-4 pb-3 pt-4">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-11 place-items-center rounded-full bg-gray-200"><X /></button>
+          <button type="button" onClick={onClose} aria-label="Fechar" className="grid size-11 place-items-center rounded-full bg-white shadow-card"><X size={20} /></button>
         </div>
         <div className="space-y-3 px-4">{children}</div>
       </div>
@@ -83,7 +83,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Toast.Provider value={(msg, error) => setT({ msg, error, id: Date.now() })}>
       {children}
       {t && createPortal(
-        <div role="status" key={t.id} className={cx('sheet fixed inset-x-4 top-[calc(env(safe-area-inset-top)+0.75rem)] z-50 mx-auto max-w-md rounded-2xl px-4 py-3 text-center font-semibold text-white shadow-lg', t.error ? 'bg-red-700' : 'bg-gray-900')}>{t.msg}</div>,
+        <div role="status" key={t.id} className={cx('sheet fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 mx-auto max-w-md rounded-2xl px-4 py-3 text-center font-semibold text-white shadow-lg', t.error ? 'bg-red-700' : 'bg-forest')}>{t.msg}</div>,
         document.body)}
     </Toast.Provider>
   )

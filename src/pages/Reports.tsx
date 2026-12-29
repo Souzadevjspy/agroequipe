@@ -40,7 +40,7 @@ export default function Reports() {
   const [summary] = report.tables
 
   return (
-    <Page title="Relatórios">
+    <Page title="Relatórios" subtitle="Para conferência e contabilidade">
       <Field label="De quem">
         <select value={who} onChange={(e) => setParams(e.target.value ? { f: e.target.value } : {}, { replace: true })}>
           <option value="">Toda a equipe</option>
@@ -50,7 +50,7 @@ export default function Reports() {
       {period.element}
       <div className="grid grid-cols-3 gap-2">
         {FORMATS.map(([ext, label, Icon, mime]) => (
-          <Button key={ext} className="min-h-20 flex-col" disabled={busy || !summary.rows.length} onClick={() => generate(ext, mime)}><Icon />{label}</Button>
+          <Button key={ext} kind="plain" className="min-h-24 flex-col [&>svg]:size-7 [&>svg]:text-emerald-600" disabled={busy || !summary.rows.length} onClick={() => generate(ext, mime)}><Icon />{label}</Button>
         ))}
       </div>
       {file && <FileReady file={file} />}

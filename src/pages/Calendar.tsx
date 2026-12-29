@@ -51,7 +51,7 @@ export default function Calendar() {
   }
 
   return (
-    <Page title="Calendário">
+    <Page title="Calendário" subtitle="Escala planejada e realizada">
       <Segmented value={view} onChange={setView} options={[['week', 'Semana'], ['month', 'Mês']]} />
       <div className="flex gap-2">
         <select aria-label="Funcionário" value={who} onChange={(e) => setWho(e.target.value)}>
@@ -114,9 +114,9 @@ export default function Calendar() {
         </>
       )}
 
-      <div className="flex flex-wrap gap-2 text-xs">
-        {(['worked', 'off', 'worked_off', 'absent', 'justified', 'swap'] as const).map((s) => <span key={s} className={cx('rounded-full px-2 py-1 font-semibold', STATUS[s].bg)}>{STATUS[s].short} {STATUS[s].label}</span>)}
-        <span className="rounded-full border-2 border-dashed border-blue-400 px-2 py-0.5 text-blue-700">F folga prevista</span>
+      <div className="flex flex-wrap gap-x-3 gap-y-1.5 px-1 text-[11px] font-semibold text-forest/65">
+        {(['worked', 'off', 'worked_off', 'absent', 'justified', 'swap'] as const).map((s) => <span key={s} className="flex items-center gap-1"><span className={cx('size-2 rounded-full', STATUS[s].bg)} />{STATUS[s].label}</span>)}
+        <span className="flex items-center gap-1"><span className="size-2 rounded-full border border-dashed border-blue-500" />Folga prevista</span>
       </div>
 
       <h2 className="text-lg font-bold">Folgas compensatórias</h2>

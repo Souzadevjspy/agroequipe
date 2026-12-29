@@ -52,11 +52,11 @@ function Shell() {
           <Route path="/ajustes" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-        <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-gray-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-          <div className="mx-auto grid max-w-lg grid-cols-5">
+        <nav className="fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+          <div className="mx-auto grid max-w-lg grid-cols-5 rounded-[1.75rem] border border-forest/5 bg-white/95 px-1 shadow-[0_10px_40px_-10px_rgb(8_61_43/0.35)] backdrop-blur">
             {TABS.map(([to, label, Icon]) => (
-              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('flex min-h-16 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold', isActive ? 'text-emerald-700' : 'text-gray-500')}>
-                <Icon size={26} />{label}
+              <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => cx('group flex min-h-[4.25rem] flex-col items-center justify-center gap-1 text-[10px] font-bold', isActive ? 'text-forest' : 'text-forest/45')}>
+                {({ isActive }) => <><span className={cx('grid h-8 w-12 place-items-center rounded-full transition', isActive && 'bg-lime text-forest')}><Icon size={21} strokeWidth={isActive ? 2.4 : 2} /></span>{label}</>}
               </NavLink>
             ))}
           </div>

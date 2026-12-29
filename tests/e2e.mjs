@@ -78,6 +78,7 @@ try {
 
   await tab('Início')
   await page.getByText('Lançamento rápido').waitFor()
+  await page.getByText('Tudo lançado').waitFor()
   await noOverflow('início')
   await shot('inicio')
   await button('Semana').click()

@@ -1,15 +1,37 @@
+@import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
 
+/* Cores tiradas da logo. A escala "emerald" passa a ser o verde AgroEquipe. */
+@theme {
+  --font-sans: 'Plus Jakarta Sans Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --color-emerald-50: #f1f7ee;
+  --color-emerald-100: #e3f0d9;
+  --color-emerald-200: #cbe3b5;
+  --color-emerald-500: #9ac24c;
+  --color-emerald-600: #2f7d4f;
+  --color-emerald-700: #14573b;
+  --color-emerald-800: #0e4530;
+  --color-emerald-900: #083d2b;
+  --color-lime: #9ac24c;
+  --color-forest: #083d2b;
+  --color-canvas: #f6f5ef;
+  --color-ink: #13241c;
+  --shadow-card: 0 1px 2px rgb(8 61 43 / 0.05), 0 8px 24px -12px rgb(8 61 43 / 0.16);
+}
+
 :root { color-scheme: light; }
-html, body { background: #f3f4f6; overscroll-behavior-y: none; }
-body { @apply text-gray-900 text-[17px] antialiased; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+html, body { background: var(--color-canvas); overscroll-behavior-y: none; }
+body { @apply font-sans text-ink text-[16px] antialiased; -webkit-tap-highlight-color: transparent; }
 button { @apply cursor-pointer transition active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100; touch-action: manipulation; }
 /* 16px ou mais evita o zoom automático do iOS nos campos. */
-input, select, textarea { @apply w-full min-w-0 rounded-xl border border-gray-300 bg-white px-3 py-3 text-[17px] outline-none focus:border-emerald-600; }
+input, select, textarea { @apply w-full min-w-0 rounded-2xl border border-forest/10 bg-white px-4 py-3 text-[16px] outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100; }
 input[type='date'] { -webkit-appearance: none; appearance: none; min-height: 50px; }
-input[type='checkbox'] { @apply size-6 w-6 shrink-0 accent-emerald-600; }
+input[type='checkbox'] { @apply size-6 w-6 shrink-0 accent-emerald-700; }
+h2 { letter-spacing: -0.01em; }
 @keyframes up { from { transform: translateY(24px); opacity: 0; } }
-@keyframes fade { from { opacity: 0; } }
-.sheet { animation: up .22s ease-out; }
-.fade { animation: fade .2s ease-out; }
+@keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+.sheet { animation: up .24s cubic-bezier(.2,.8,.2,1); }
+.fade { animation: fade .25s ease-out; }
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

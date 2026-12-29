@@ -29,11 +29,11 @@ export default defineConfig({
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['icons/*.png', 'brand/*.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'], globIgnores: ['splash/**'], maximumFileSizeToCacheInBytes: 4_000_000, navigateFallback: 'index.html' },
+      workbox: { globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}', 'assets/*.woff2'], globIgnores: ['splash/**'], maximumFileSizeToCacheInBytes: 4_000_000, navigateFallback: 'index.html' },
       manifest: {
         name: 'AgroEquipe', short_name: 'AgroEquipe', description: 'Controle de folgas e presença da equipe rural — GroupAgros',
         lang: 'pt-BR', start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
-        theme_color: '#047857', background_color: '#fef8f1',
+        theme_color: '#083d2b', background_color: '#fef8f1',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
