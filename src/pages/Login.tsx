@@ -1,4 +1,3 @@
-import { Sprout } from 'lucide-react'
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { Button, Card, Field, Segmented, useAction, useToast } from '../ui/components'
@@ -22,11 +21,10 @@ export default function Login() {
     setBusy(false)
   }
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-6 pt-[calc(env(safe-area-inset-top)+3rem)]">
+    <main className="min-h-dvh bg-[#fef8f1]"><div className="mx-auto max-w-sm space-y-4 p-6 pt-[calc(env(safe-area-inset-top)+2rem)]">
       <div className="text-center">
-        <span className="mx-auto grid size-20 place-items-center rounded-3xl bg-emerald-700 text-white"><Sprout size={44} /></span>
-        <h1 className="mt-3 text-3xl font-bold">AgroEquipe</h1>
-        <p className="text-gray-500">GroupAgros · acesso da administração</p>
+        <h1><img src="./brand/logo.png" alt="AgroEquipe — GroupAgros" width="900" height="691" className="mx-auto w-64 rounded-3xl" /></h1>
+        <p className="mt-1 text-gray-500">Acesso da administração</p>
       </div>
       <Segmented value={mode} onChange={setMode} options={[['in', 'Entrar'], ['up', 'Criar conta']]} />
       <Card>
@@ -36,6 +34,6 @@ export default function Login() {
           <Button type="submit" className="w-full" disabled={busy}>{mode === 'in' ? 'Entrar' : 'Criar conta'}</Button>
         </form>
       </Card>
-    </main>
+    </div></main>
   )
 }

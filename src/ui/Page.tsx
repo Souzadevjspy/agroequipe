@@ -25,6 +25,7 @@ export function Page({ title, back, children }: { title: string; back?: boolean;
       <header className="sticky top-0 z-30 bg-emerald-700 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] text-white shadow-sm">
         <div className="mx-auto flex max-w-lg items-center gap-2">
           {back && <button type="button" onClick={() => nav(-1)} aria-label="Voltar" className="-ml-2 grid size-10 place-items-center"><ArrowLeft /></button>}
+          {title === 'AgroEquipe' && <img src="./brand/mark.png" alt="" className="h-9 shrink-0 rounded-lg bg-[#fef8f1] p-1" />}
           <h1 className="min-w-0 flex-1 truncate text-2xl font-bold">{title}</h1>
           <SyncBadge />
           <Link to="/ajustes" aria-label="Ajustes" className="grid size-10 shrink-0 place-items-center rounded-full bg-white/15"><Gear size={20} /></Link>
