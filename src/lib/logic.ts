@@ -92,6 +92,12 @@ export const trackingStart = (e: Employee) => (e.hired_on > e.created_on ? e.hir
 export const missingOn = (employees: Employee[], recs: RecMap, date: string) =>
   employees.filter((e) => employed(e, date) && date >= trackingStart(e) && statusOf(recs, e.id, date) === 'none')
 
+/** Depois de um "começar do zero" (entrada reset-*), as linhas anteriores não aparecem mais. */
+export function sinceReset<T extends { id: string; updated_at: string }>(rows: T[]): T[] {
+  const cut = rows.filter((r) => r.id.startsWith('reset-')).map((r) => r.updated_at).sort().at(-1)
+  return cut ? rows.filter((r) => r.updated_at >= cut) : rows
+}
+
 export interface Alert {
   id: string
   level: 'high' | 'warn' | 'info'

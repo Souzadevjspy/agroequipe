@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../lib/db'
 import { addDays, br, longDate, toISO } from '../lib/dates'
-import { key, planned, shortName } from '../lib/logic'
+import { key, planned, shortName, sinceReset } from '../lib/logic'
 import { saveRecord } from '../lib/repo'
 import { STATUS, type Employee, type Status } from '../lib/types'
 import { Button, Field, Sheet, cx, useAction } from './components'
@@ -21,7 +21,7 @@ export function RecordSheet({ employee: e, date, onClose }: { employee: Employee
   const [compDate, setCompDate] = useState(rec?.comp_date ?? '')
   const run = useAction()
   const history = useLiveQuery(async () =>
-    (await db.history.where('employee_id').equals(e.id).filter((h) => h.date === date).toArray())
+    sinceReset(await db.history.toArray()).filter((h) => h.employee_id === e.id && h.date === date)
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at)), [e.id, date])
 
   const options = OPTIONS.filter((s) => (s !== 'worked' || plan === 'work') && (s !== 'worked_off' || plan === 'off'))

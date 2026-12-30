@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { exportBackup, importBackup } from '../lib/backup'
 import { db } from '../lib/db'
 import { br, toISO } from '../lib/dates'
+import { sinceReset } from '../lib/logic'
 import { saveSettings } from '../lib/repo'
 import type { Settings } from '../lib/types'
 import { FileReady } from '../ui/files'
@@ -27,7 +28,7 @@ export default function SettingsPage() {
   const run = useAction()
   const [form, setForm] = useState(settings)
   const [backup, setBackup] = useState<File>()
-  const history = useLiveQuery(() => db.history.orderBy('updated_at').reverse().limit(50).toArray(), [db.name])
+  const history = useLiveQuery(async () => sinceReset(await db.history.orderBy('updated_at').reverse().toArray()).slice(0, 50), [db.name])
 
   const makeBackup = () => run(async () => setBackup(new File([await exportBackup()], `agroequipe_backup_${new Date().toISOString().slice(0, 10)}.json`, { type: 'application/json' })))
 
