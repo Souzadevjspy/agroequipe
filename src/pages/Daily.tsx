@@ -2,7 +2,7 @@ import { CalendarDays, Check, CheckCheck, ChevronLeft, ChevronRight, Coffee, Lis
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { addDays, br, longDate, startOfWeek, weekday, WEEKDAYS } from '../lib/dates'
-import { employed, key, planned, shortName } from '../lib/logic'
+import { employed, isFlexible, key, offsInWeek, planned, shortName } from '../lib/logic'
 import { saveMany, saveRecord } from '../lib/repo'
 import { STATUS, type Employee, type Status } from '../lib/types'
 import { RecordSheet } from '../ui/RecordSheet'
@@ -121,7 +121,7 @@ export default function Daily() {
               <Avatar e={e} />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-extrabold">{shortName(e)}</p>
-                <p className="truncate text-xs font-medium text-forest/50">{plan === 'off' ? 'Dia de folga' : e.job_title || 'Dia de trabalho'}{rec?.note ? ` · ${rec.note}` : ''}</p>
+                <p className="truncate text-xs font-medium text-forest/50">{isFlexible(e, date) ? `Folgas na semana: ${offsInWeek(recs, e.id, date)} de 2` : plan === 'off' ? 'Dia de folga' : e.job_title || 'Dia de trabalho'}{rec?.note ? ` · ${rec.note}` : ''}</p>
               </div>
               {status !== 'none' && <span className={cx('rounded-full px-3 py-1 text-right text-xs font-bold', STATUS[status].soft)}>{drafted ? 'A confirmar' : STATUS[status].label}</span>}
               {!selected && <button type="button" onClick={() => setEditing(e)} aria-label={`Mais opções para ${e.full_name}`} className="grid size-10 shrink-0 place-items-center rounded-full bg-canvas"><MoreHorizontal size={20} /></button>}

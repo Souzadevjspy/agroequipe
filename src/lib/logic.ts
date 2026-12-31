@@ -15,6 +15,15 @@ export function restDays(e: Employee, date: string): number[] {
   return ([...sorted].reverse().find((s) => s.from <= date) ?? sorted[0])?.days ?? []
 }
 
+/** Folga livre: sem dia fixo, o dia é escolhido na hora do lançamento (5x2 = 2 por semana). */
+export const isFlexible = (e: Employee, date: string) => restDays(e, date).length === 0
+
+/** Quantas folgas já foram lançadas na semana (segunda a domingo) da data. */
+export const offsInWeek = (recs: RecMap, employeeId: string, date: string) => {
+  const start = startOfWeek(date)
+  return range(start, addDays(start, 6)).filter((d) => rested(recs.get(key(employeeId, d)))).length
+}
+
 /** Escala planejada. `ignoreSource` descarta ajustes criados pelo próprio lançamento em edição. */
 export function planned(e: Employee, date: string, ov: OvMap, ignoreSource?: string): Plan {
   const o = ov.get(key(e.id, date))
@@ -66,11 +75,13 @@ export interface Stats {
 
 export function stats(e: Employee, recs: RecMap, ov: OvMap, from: string, to: string, today: string): Stats {
   const s: Stats = { worked: 0, plannedOff: 0, off: 0, workedOff: 0, absent: 0, justified: 0, swaps: 0, pendingComp: 0, missing: 0 }
+  let flexibleDays = 0
   for (const date of range(from, to)) {
     const r = recs.get(key(e.id, date))
     const has = !!r && r.status !== 'none'
     if (!has && !employed(e, date)) continue
-    if ((has ? r.planned : planned(e, date, ov)) === 'off') s.plannedOff++
+    if (isFlexible(e, date)) flexibleDays++
+    else if ((has ? r.planned : planned(e, date, ov)) === 'off') s.plannedOff++
     if (!has) {
       if (date <= today && date >= trackingStart(e)) s.missing++
       continue
@@ -82,6 +93,7 @@ export function stats(e: Employee, recs: RecMap, ov: OvMap, from: string, to: st
     if (r.status === 'justified') s.justified++
     if (r.status === 'swap') s.swaps++
   }
+  s.plannedOff += Math.floor((flexibleDays * 2) / 7)
   s.pendingComp = compensations([...recs.values()].filter((r) => r.employee_id === e.id), today).filter(isPending).length
   return s
 }
@@ -142,7 +154,8 @@ export function alerts(employees: Employee[], recList: Rec[], ov: OvMap, cfg: Se
     // Sequência planejada nas próximas duas semanas, somada ao que já aconteceu.
     let ahead = 0
     for (let date = addDays(today, -1); cameToWork(mine(date)); date = addDays(date, -1)) ahead++
-    for (const date of range(today, addDays(today, 14))) {
+    // Com folga livre não há previsão: só vale o que foi lançado.
+    for (const date of isFlexible(e, today) ? [] : range(today, addDays(today, 14))) {
       const r = mine(date)
       const works = r && r.status !== 'none' ? cameToWork(r) : planned(e, date, ov) === 'work'
       ahead = works ? ahead + 1 : 0
@@ -173,7 +186,7 @@ export function alerts(employees: Employee[], recList: Rec[], ov: OvMap, cfg: Se
     }
 
     const n = restDays(e, today).length
-    if (n !== 7 - 5)
+    if (n > 0 && n !== 7 - 5)
       out.push({ id: `scale_${e.id}`, group: 'inconsistency', level: 'info', employeeId: e.id,
         title: `${name}: escala não é 5x2`, detail: `${n} folga(s) habitual(is) por semana no cadastro.` })
   }

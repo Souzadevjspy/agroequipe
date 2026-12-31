@@ -1,7 +1,7 @@
 // Todas as gravações passam por aqui: aparelho primeiro, sincronização depois.
 import { author, db } from './db'
 import { br, today } from './dates'
-import { compensations, index, isPending, key, planned, shortName } from './logic'
+import { compensations, index, isFlexible, isPending, key, offsInWeek, planned, shortName } from './logic'
 import { STATUS, type Employee, type Override, type Plan, type Settings, type Status } from './types'
 
 const now = () => new Date().toISOString()
@@ -85,6 +85,10 @@ async function writeRecord(input: RecordInput) {
   // O previsto é "fotografado" no primeiro lançamento e não muda com edições da escala.
   let plan: Plan = had ? old.planned : planned(e, date, ov, id)
   let status = input.status
+  const flexible = isFlexible(e, date)
+  // Folga livre: o dia escolhido no lançamento É a folga prevista.
+  if (flexible)
+    plan = status === 'off' || status === 'worked_off' ? 'off' : status === 'swap' && had ? old.planned : planned(e, date, ov, id)
   // Trabalhar no próprio descanso compensatório não gera um segundo crédito: o primeiro continua pendente.
   const override = ov.get(id)
   if (override?.reason === 'compensation' && override.kind === 'off')
@@ -121,9 +125,9 @@ async function writeRecord(input: RecordInput) {
     note: input.note ?? old?.note ?? '', updated_at: now(), dirty: 1,
   })
 
-  // Folga fora da escala quita automaticamente o crédito mais antigo ainda sem cumprimento.
-  if (status === 'off' && plan === 'work') {
-    const recs = await db.records.where('employee_id').equals(employeeId).toArray()
+  // Folga a mais (fora da escala, ou a 3ª da semana na folga livre) quita o crédito pendente mais antigo.
+  const recs = await db.records.where('employee_id').equals(employeeId).toArray()
+  if (status === 'off' && (flexible ? offsInWeek(index(recs), employeeId, date) > 2 : plan === 'work')) {
     const already = recs.some((r) => r.status === 'worked_off' && r.comp_date === date)
     const oldest = !already && compensations(recs, today()).find((c) => isPending(c) && c.state !== 'scheduled' && c.rec.date < date)
     if (oldest) {

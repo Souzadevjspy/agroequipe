@@ -119,6 +119,28 @@ describe('folgas', () => {
   })
 })
 
+describe('folga livre', () => {
+  it('o dia é escolhido no lançamento, sem acusar inconsistência', async () => {
+    const free = await saveEmployee({ ...base, full_name: 'Ana', rest_days: [] })
+    await saveRecord({ employeeId: free, date: '2026-10-07', status: 'off' })
+    await saveRecord({ employeeId: free, date: '2026-10-09', status: 'off' })
+    expect(await db.records.get(`${free}_2026-10-07`)).toMatchObject({ status: 'off', planned: 'off' })
+    const e = (await db.employees.get(free))!
+    const list = alerts([e], await db.records.toArray(), index(await db.overrides.toArray()), DEFAULT_SETTINGS, TODAY)
+    expect(list.filter((a) => a.group === 'inconsistency' || a.id.startsWith('plan_'))).toEqual([])
+  })
+
+  it('trabalhar na folga gera pendência e a 3ª folga da semana a quita', async () => {
+    const free = await saveEmployee({ ...base, full_name: 'Bia', rest_days: [] })
+    await saveRecord({ employeeId: free, date: '2026-10-02', status: 'worked_off' })
+    for (const d of ['05', '06']) await saveRecord({ employeeId: free, date: `2026-10-${d}`, status: 'off' })
+    const state = async () => compensations(await db.records.toArray(), TODAY)[0].state
+    expect(await state()).toBe('unscheduled')
+    await saveRecord({ employeeId: free, date: '2026-10-08', status: 'off' })
+    expect(await state()).toBe('done')
+  })
+})
+
 describe('alertas e relatórios', () => {
   it('avisa sobre descanso insuficiente, pendências e dias sem lançamento', async () => {
     vi.setSystemTime(new Date(2026, 9, 1, 10))

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../lib/db'
 import { addDays, br, longDate, toISO } from '../lib/dates'
-import { key, planned, shortName, sinceReset } from '../lib/logic'
+import { isFlexible, key, planned, shortName, sinceReset } from '../lib/logic'
 import { saveRecord } from '../lib/repo'
 import { STATUS, type Employee, type Status } from '../lib/types'
 import { Button, Field, Sheet, cx, useAction } from './components'
@@ -24,14 +24,15 @@ export function RecordSheet({ employee: e, date, onClose }: { employee: Employee
     sinceReset(await db.history.toArray()).filter((h) => h.employee_id === e.id && h.date === date)
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at)), [e.id, date])
 
-  const options = OPTIONS.filter((s) => (s !== 'worked' || plan === 'work') && (s !== 'worked_off' || plan === 'off'))
+  const flexible = isFlexible(e, date)
+  const options = OPTIONS.filter((s) => flexible || ((s !== 'worked' || plan === 'work') && (s !== 'worked_off' || plan === 'off')))
   const save = async () => {
     if (await run(() => saveRecord({ employeeId: e.id, date, status, note, swapDate: swapDate || null, compDate: compDate || null }), 'Lançamento salvo')) onClose()
   }
 
   return (
     <Sheet title={shortName(e)} onClose={onClose}>
-      <p className="first-letter:uppercase text-gray-600">{longDate(date)} · previsto: <b>{plan === 'off' ? 'folga' : 'trabalho'}</b></p>
+      <p className="first-letter:uppercase text-gray-600">{longDate(date)} · {flexible ? <b>folga livre</b> : <>previsto: <b>{plan === 'off' ? 'folga' : 'trabalho'}</b></>}</p>
       <div className="grid grid-cols-2 gap-2">
         {options.map((s) => (
           <button key={s} type="button" onClick={() => setStatus(s)} aria-pressed={status === s}

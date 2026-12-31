@@ -34,7 +34,7 @@ export default function EmployeePage() {
         <div className="min-w-0 flex-1">
           <p className="font-bold">{e.full_name}{!e.active && <span className="ml-2 rounded-full bg-gray-200 px-2 text-xs">Inativo</span>}</p>
           <p className="text-sm text-gray-500">{[e.job_title, e.sector].filter(Boolean).join(' · ')}</p>
-          <p className="text-sm text-gray-500">{e.hired_on && `Admissão ${br(e.hired_on)} · `}Folga: {restDays(e, today).map((d) => WEEKDAYS[d]).join(' e ') || '—'}</p>
+          <p className="text-sm text-gray-500">{e.hired_on && `Admissão ${br(e.hired_on)} · `}Folga: {restDays(e, today).map((d) => WEEKDAYS[d]).join(' e ') || 'escolhida na hora'}</p>
         </div>
       </Card>
       {e.notes && <Card className="whitespace-pre-wrap text-gray-600">{e.notes}</Card>}

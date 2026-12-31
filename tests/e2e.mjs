@@ -31,7 +31,7 @@ try {
     // Folga fixa diferente de hoje, para o "previsto" não depender do dia do teste.
     const today = new Date().getDay()
     const names = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-    for (const d of ['Sáb', 'Dom']) await button(d, sheet()).click()
+    await button('Dias fixos', sheet()).click()
     for (const d of [(today + 2) % 7, (today + 3) % 7]) await button(names[d], sheet()).click()
     await button('Salvar', sheet()).click()
     await sheet().waitFor({ state: 'detached' })

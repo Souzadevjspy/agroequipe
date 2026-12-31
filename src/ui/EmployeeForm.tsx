@@ -5,7 +5,7 @@ import { WEEKDAYS } from '../lib/dates'
 import { restDays } from '../lib/logic'
 import { saveEmployee, type EmployeeInput } from '../lib/repo'
 import type { Employee } from '../lib/types'
-import { Avatar, Button, Field, Sheet, cx, useAction } from './components'
+import { Avatar, Button, Field, Segmented, Sheet, cx, useAction } from './components'
 import { useStore } from './data'
 
 /** Reduz a foto para 256 px: ocupa pouco e sincroniza mesmo com internet fraca. */
@@ -26,10 +26,11 @@ export function EmployeeForm({ employee: e, onClose }: { employee?: Employee; on
   const run = useAction()
   const [f, setF] = useState<EmployeeInput>({
     id: e?.id, full_name: e?.full_name ?? '', nickname: e?.nickname ?? '', photo: e?.photo ?? '', job_title: e?.job_title ?? '',
-    sector: e?.sector ?? '', hired_on: e?.hired_on ?? '', rest_days: e ? restDays(e, '9999-12-31') : [6, 0],
+    sector: e?.sector ?? '', hired_on: e?.hired_on ?? '', rest_days: e ? restDays(e, '9999-12-31') : [],
     rest_from: today, notes: e?.notes ?? '', active: e?.active ?? true,
   })
   const set = <K extends keyof EmployeeInput>(k: K, v: EmployeeInput[K]) => setF((p) => ({ ...p, [k]: v }))
+  const [fixed, setFixed] = useState(f.rest_days.length > 0)
   const restChanged = e && restDays(e, '9999-12-31').join() !== [...f.rest_days].sort().join()
 
   return (
@@ -47,6 +48,13 @@ export function EmployeeForm({ employee: e, onClose }: { employee?: Employee; on
         <datalist id="sectors">{sectors.map((s) => <option key={s} value={s} />)}</datalist>
       </Field>
       <Field label="Data de admissão"><input type="date" value={f.hired_on} onChange={(x) => set('hired_on', x.target.value)} /></Field>
+      <div>
+        <p className="mb-1 text-sm font-semibold text-gray-600">Folga</p>
+        <Segmented value={fixed ? 'fixed' : 'free'} onChange={(v) => { setFixed(v === 'fixed'); if (v === 'free') set('rest_days', []) }}
+          options={[['free', 'Escolhida na hora'], ['fixed', 'Dias fixos']]} />
+        {!fixed && <p className="mt-1 text-sm text-gray-500">Sem dia certo: marque “Folgou” no dia em que acontecer. O sistema conta 2 por semana.</p>}
+      </div>
+      {fixed && (
       <Field label="Dias de folga de cada semana" hint={f.rest_days.length === 2 ? 'Escala 5x2.' : 'Atenção: na escala 5x2 são dois dias.'}>
         <div className="grid grid-cols-7 gap-1">
           {[1, 2, 3, 4, 5, 6, 0].map((d) => {
@@ -56,6 +64,7 @@ export function EmployeeForm({ employee: e, onClose }: { employee?: Employee; on
           })}
         </div>
       </Field>
+      )}
       {restChanged && <Field label="Nova folga vale a partir de" hint={`Antes de ${br(f.rest_from)} continua a folga antiga.`}><input type="date" value={f.rest_from} onChange={(x) => set('rest_from', x.target.value || today)} /></Field>}
       <Field label="Observações"><textarea rows={3} value={f.notes} onChange={(x) => set('notes', x.target.value)} /></Field>
       {e && (
