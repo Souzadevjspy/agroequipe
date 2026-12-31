@@ -192,16 +192,32 @@ function Root() {
   return <SessionCtx.Provider value={session}><Shell key={db.name} /></SessionCtx.Provider>
 }
 
-function UpdateBanner() {
-  const { needRefresh: [need], updateServiceWorker } = useRegisterSW()
-  if (!need) return null
-  return (
-    <button type="button" onClick={() => void updateServiceWorker(true)} className="fixed inset-x-4 bottom-24 z-50 mx-auto max-w-md rounded-2xl bg-gray-900 p-4 font-semibold text-white shadow-lg">
-      Nova versão disponível. Toque para atualizar.
-    </button>
-  )
+/** Aplica versões novas sozinho. Só espera enquanto há formulário aberto ou lançamentos a confirmar. */
+function AutoUpdate() {
+  const { needRefresh: [need], updateServiceWorker } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      if (!registration) return
+      const check = () => { if (navigator.onLine && !document.hidden) void registration.update().catch(() => {}) }
+      check()
+      // No iPhone o app volta do segundo plano sem recarregar, então confere de novo ao voltar.
+      document.addEventListener('visibilitychange', check)
+      setInterval(check, 15 * 60_000)
+    },
+  })
+  useEffect(() => {
+    if (!need) return
+    const apply = () => {
+      if (document.querySelector('[role="dialog"], [data-unsaved]')) return false
+      void updateServiceWorker(true)
+      return true
+    }
+    if (apply()) return
+    const timer = setInterval(() => { if (apply()) clearInterval(timer) }, 1500)
+    return () => clearInterval(timer)
+  }, [need, updateServiceWorker])
+  return null
 }
 
 export default function App() {
-  return <ToastProvider><Root /><UpdateBanner /></ToastProvider>
+  return <ToastProvider><Root /><AutoUpdate /></ToastProvider>
 }

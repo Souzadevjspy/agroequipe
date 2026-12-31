@@ -145,7 +145,7 @@ export default function Daily() {
       })}
 
       {(draft.size > 0 || !!selected?.size) && (
-        <div className="sheet fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto max-w-lg px-3">
+        <div data-unsaved className="sheet fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto max-w-lg px-3">
           <Card className="space-y-2 !bg-forest text-white shadow-xl">
             {draft.size > 0 ? (
               <>
